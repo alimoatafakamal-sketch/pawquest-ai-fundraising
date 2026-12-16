@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawQuest & Care | AI-Powered Pet Fundraising</title>
+  <style>
+    :root {
+      --primary: #ff6b35;
+      --secondary: #2ec4b6;
+      --dark: #1d2d44;
+      --light: #f8f9fa;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--light); color: var(--dark); line-height: 1.6; }
+    header { background: linear-gradient(135deg, var(--dark), #2b4162); color: #fff; padding: 24px 20px; text-align: center; }
+    header h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0 auto; max-width: 720px; opacity: 0.9; font-size: 1.05rem; }
+    .badge-bar { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .badge { background: rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--card); padding: 18px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: center; border-top: 4px solid var(--secondary); }
+    .stat-card h3 { margin: 0; font-size: 1.7rem; color: var(--primary); }
+    .stat-card span { font-size: 0.9rem; color: #555; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { padding: 12px 20px; border: none; border-radius: 8px; background: #e2e8f0; color: var(--dark); font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: 0.2s; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .section { display: none; background: var(--card); padding: 24px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+    .section.active { display: block; }
+    .wheel-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+    @media(max-width: 768px) { .wheel-layout { grid-template-columns: 1fr; } }
+    .wheel-box { position: relative; width: 320px; height: 320px; margin: 0 auto; }
+    canvas#careWheel { width: 320px; height: 320px; border-radius: 50%; box-shadow: 0 6px 20px rgba(0,0,0,0.18); display: block; }
+    .pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 26px solid #d90429; z-index: 10; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .btn:hover { opacity: 0.92; }
+    .btn-sec { background: var(--secondary); }
+    .pet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 16px; }
+    .pet-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+    .urgency-tag { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+    .high-urg { background: #ffe3e3; color: #c92a2a; }
+    .med-urg { background: #fff3bf; color: #e67700; }
+    .low-urg { background: #d3f9d8; color: #2b8a3e; }
+    .coach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media(max-width: 768px) { .coach-grid { grid-template-columns: 1fr; } }
+    .check-list label { display: flex; align-items: center; gap: 10px; padding: 8px; background: #f8f9fa; margin-bottom: 8px; border-radius: 6px; cursor: pointer; }
+    .score-circle { width: 120px; height: 120px; border-radius: 50%; background: var(--secondary); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 2rem; font-weight: bold; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-content { background: #fff; padding: 24px; border-radius: 14px; max-width: 440px; width: 100%; }
+    .input-box { width: 100%; padding: 10px; margin: 8px 0 14px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+    footer { text-align: center; padding: 24px; color: #666; font-size: 0.9rem; margin-top: 40px; border-top: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🐾 PawQuest & Care</h1>
+  <p>Zero-Cost Client-Side AI Fundraising System for PetFinder.my, Shelters & Rescuers</p>
+  <div class="badge-bar">
+    <span class="badge">⚡ Client-Side ML ($0.00 Inference Cost)</span>
+    <span class="badge">🎯 LightGBM Urgency Model (AUC: 0.735)</span>
+    <span class="badge">🛡️ Anti-Bot Protected</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3 id="totalRaised">$1,420</h3>
+      <span>Simulated Shelter Funds Raised</span>
+    </div>
+    <div class="stat-card">
+      <h3 id="mealsFunded">710</h3>
+      <span>Daily Pet Meals Funded</span>
+    </div>
+    <div class="stat-card">
+      <h3>$0.00</h3>
+      <span>Hosting & Inference Cost / 1k Users</span>
+    </div>
+    <div class="stat-card">
+      <h3 id="blockedBots">14</h3>
+      <span>Bot Attempts Blocked</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('wheelTab', this)">🎡 1. Play & Feed Wheel (Engagement)</button>
+    <button class="tab-btn" onclick="switchTab('petsTab', this)">🐶 2. AI Priority Shelter Pets (LightGBM)</button>
+    <button class="tab-btn" onclick="switchTab('coachTab', this)">📸 3. AI Photo Coach (Premium Tool)</button>
+  </div>
+
+  <div id="wheelTab" class="section active">
+    <h2>🎡 Spin the Care Wheel to Unlock Sponsor Matches & Micro-Donations</h2>
+    <p>Instead of a passive "Donate Now" button, pet lovers spin to match with an urgent shelter pet and unlock corporate sponsor bonus meals!</p>
+    <div class="wheel-layout">
+      <div class="wheel-box">
+        <div class="pointer"></div>
+        <canvas id="careWheel" width="320" height="320"></canvas>
+      </div>
+      <div>
+        <div id="spinResult" style="background:#f1f5f9; padding:18px; border-radius:10px; margin-bottom:16px;">
+          <h3>Ready to help a furry friend?</h3>
+          <p>Click <strong>Spin Care Wheel</strong> to let our AI match you with a high-urgency rescue pet and a sponsor boost.</p>
+        </div>
+        <button class="btn" id="spinBtn" onclick="spinWheel()">🎲 Spin Care Wheel</button>
+        <button class="btn btn-sec" id="spinDonateBtn" style="display:none; margin-left:8px;" onclick="openCheckoutFromSpin()">💖 Complete Care Gift</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="petsTab" class="section">
+    <h2>🐶 AI-Ranked Urgent Shelter Pets (Trained on 14,993 PetFinder Profiles)</h2>
+    <p>Our LightGBM model predicts adoption delay risk (<code>AdoptionSpeed == 4</code>) and computes a personalized <strong>Smart Ask</strong> amount for food and medical care.</p>
+    <div style="margin-bottom:14px;">
+      <label><strong>Filter by AI Urgency:</strong> </label>
+      <select id="urgencyFilter" onchange="renderPets()" style="padding:6px 12px; border-radius:6px;">
+        <option value="all">All Shelter Pets</option>
+        <option value="high">High Urgency Only (>30% Risk)</option>
+      </select>
+    </div>
+    <div class="pet-grid" id="petGrid"></div>
+  </div>
+
+  <div id="coachTab" class="section">
+    <h2>📸 AI Pawpularity Photo Coach (Trained on 9,912 Pet Photos)</h2>
+    <p>Rescuers and pet owners test their adoption/social photo attributes to maximize donor engagement. <strong>Premium Feature:</strong> Unlock full AI optimization report for a $2 shelter micro-donation.</p>
+    <div class="coach-grid">
+      <div class="check-list">
+        <h3>Select Photo Attributes:</h3>
+        <label><input type="checkbox" id="f_face" checked onchange="calcPawpularity()"> Clear Pet Face Visible (+2.43 pts)</label>
+        <label><input type="checkbox" id="f_acc" onchange="calcPawpularity()"> Cute Accessory / Collar (+1.58 pts)</label>
+        <label><input type="checkbox" id="f_group" onchange="calcPawpularity()"> Group / Playful Companion (+1.34 pts)</label>
+        <label><input type="checkbox" id="f_near" checked onchange="calcPawpularity()"> Close-up Portrait (+0.56 pts)</label>
+        <label><input type="checkbox" id="f_action" onchange="calcPawpularity()"> Active / Playful Pose (+0.41 pts)</label>
+        <label><input type="checkbox" id="f_blur" onchange="calcPawpularity()"> Blurry / Low Light Image (-3.09 pts)</label>
+        <label><input type="checkbox" id="f_info" onchange="calcPawpularity()"> Cluttered Text Overlay (-0.56 pts)</label>
+      </div>
+      <div style="text-align:center; background:#f8f9fa; padding:20px; border-radius:12px;">
+        <div class="score-circle">
+          <span id="pawScore">41</span>
+          <small style="font-size:0.75rem;">/ 100</small>
+        </div>
+        <h3>Predicted Pawpularity Score</h3>
+        <p id="pawAdvice" style="color:#444;"></p>
+        <button class="btn" onclick="openCheckout('AI Photo Coach Pro Report', 2, true)">✨ Unlock Full AI Tips ($2 Shelter Gift)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="checkoutModal">
+  <div class="modal-content">
+    <h3 id="modalTitle">Support Pet Care</h3>
+    <p id="modalDesc"></p>
+    <label><strong>Donation Amount (USD):</strong></label>
+    <input type="number" id="donateAmount" class="input-box" min="1" value="3" />
+    <label><strong>🛡️ Anti-Bot Verification:</strong> What is <span id="captchaQ"></span>?</label>
+        <input type="text" id="captchaAns" class="input-box" placeholder="Enter answer..." />
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn" style="background:#888;" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-sec" onclick="processSandboxPayment()">Confirm Sandbox Gift</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Built for <strong>PetFinder.my - AI Fur Good</strong> Kaggle Hackathon | Open Source (MIT License) | Zero-Cost Browser Inference
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
+
